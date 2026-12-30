@@ -235,6 +235,31 @@ fn detect_callout_type(text: &str) -> Option<String> {
     None
 }
 
+/// Remove a YAML frontmatter block from the start of a document.
+///
+/// The block starts with `---` on the first line. It ends with `---` or `...`
+/// on a line of its own. A `---` before a blank line is a horizontal rule, as
+/// in pandoc. Without an end line, the document has no frontmatter.
+fn strip_frontmatter(content: &str) -> &str {
+    let text = content.strip_prefix('\u{feff}').unwrap_or(content);
+    let mut lines = text.split_inclusive('\n');
+
+    let Some(first) = lines.next().filter(|line| line.trim_end() == "---") else {
+        return content;
+    };
+
+    let mut end = first.len();
+    for (index, line) in lines.enumerate() {
+        end += line.len();
+        match line.trim_end() {
+            "" if index == 0 => return content,
+            "---" | "..." => return &text[end..],
+            _ => {}
+        }
+    }
+    content
+}
+
 impl DocumentParser for MarkdownParser {
     fn parse_file(&self, path: &Path) -> Result<ParsedDocument, ParseError> {
         let content = std::fs::read_to_string(path)?;
@@ -242,7 +267,7 @@ impl DocumentParser for MarkdownParser {
     }
 
     fn parse_str(&self, content: &str) -> Result<ParsedDocument, ParseError> {
-        let ast = self.md.parse(content);
+        let ast = self.md.parse(strip_frontmatter(content));
 
         let mut tokens = Vec::new();
         let mut sections = Vec::new();

@@ -14,6 +14,7 @@ RSVP displays text one word at a time at a fixed position, eliminating eye movem
 
 - **ORP-centered display** - Spritz-style word presentation with optimal recognition point
 - **Markdown support** - Parses CommonMark with GFM tables
+- **Frontmatter** - Skips a YAML frontmatter block at the start of a Markdown file
 - **EPUB support** - Read EPUB books directly, or export chapters to Markdown
 - **Context display** - Faded surrounding text above/below current word
 - **Outline navigation** - Jump between sections via heading outline

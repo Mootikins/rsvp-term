@@ -255,3 +255,74 @@ fn test_star_bullet_list_parsed_same_as_dash() {
     );
     assert_eq!(words, vec!["First", "Second", "Third"]);
 }
+
+fn words(content: &str) -> Vec<String> {
+    MarkdownParser::new()
+        .parse_str(content)
+        .unwrap()
+        .tokens
+        .into_iter()
+        .map(|t| t.word)
+        .collect()
+}
+
+#[test]
+fn test_frontmatter_is_not_read() {
+    let content = "---\ntitle: Repro\ntags:\n  - testing\n  - bug-repro\nstatus: draft\n---\n\n# Heading\n\nBody text";
+
+    let doc = MarkdownParser::new().parse_str(content).unwrap();
+
+    assert_eq!(words(content), ["Heading", "Body", "text"]);
+    assert_eq!(doc.sections.len(), 1);
+    assert_eq!(doc.sections[0].title, "Heading");
+    assert_eq!(doc.sections[0].token_start, 0);
+}
+
+#[test]
+fn test_frontmatter_with_crlf_is_not_read() {
+    assert_eq!(words("---\r\ntitle: Repro\r\n---\r\n\r\nBody"), ["Body"]);
+}
+
+#[test]
+fn test_frontmatter_after_bom_is_not_read() {
+    assert_eq!(words("\u{feff}---\ntitle: Repro\n---\nBody"), ["Body"]);
+}
+
+#[test]
+fn test_frontmatter_with_dots_as_end_is_not_read() {
+    assert_eq!(words("---\ntitle: Repro\n...\nBody"), ["Body"]);
+}
+
+#[test]
+fn test_frontmatter_without_body_gives_no_words() {
+    assert!(words("---\ntitle: Repro\n---").is_empty());
+}
+
+#[test]
+fn test_indented_dashes_do_not_end_frontmatter() {
+    assert_eq!(
+        words("---\nnote: |\n  one\n  ---\n  two\n---\nBody"),
+        ["Body"]
+    );
+}
+
+#[test]
+fn test_rule_before_blank_line_is_not_frontmatter() {
+    assert_eq!(
+        words("---\n\nFirst part\n\n---\n\nSecond part"),
+        ["First", "part", "Second", "part"]
+    );
+}
+
+#[test]
+fn test_block_without_end_is_not_frontmatter() {
+    assert_eq!(words("---\nBody text"), ["Body", "text"]);
+}
+
+#[test]
+fn test_block_after_first_line_is_not_frontmatter() {
+    assert_eq!(
+        words("Intro\n\n---\n\nkey: value\n\n---\n\nEnd"),
+        ["Intro", "key:", "value", "End"]
+    );
+}
