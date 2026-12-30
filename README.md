@@ -26,7 +26,7 @@ RSVP displays text one word at a time at a fixed position, eliminating eye movem
 Download a binary from the [latest release](https://github.com/Mootikins/rsvp-term/releases/latest), or run the installer:
 
 ```bash
-# Linux and macOS
+# Linux and macOS (Apple silicon)
 curl --proto '=https' --tlsv1.2 -LsSf https://github.com/Mootikins/rsvp-term/releases/latest/download/rsvp-term-installer.sh | sh
 ```
 
