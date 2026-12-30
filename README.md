@@ -23,6 +23,20 @@ RSVP displays text one word at a time at a fixed position, eliminating eye movem
 
 ## Installation
 
+Download a binary from the [latest release](https://github.com/Mootikins/rsvp-term/releases/latest), or run the installer:
+
+```bash
+# Linux and macOS
+curl --proto '=https' --tlsv1.2 -LsSf https://github.com/Mootikins/rsvp-term/releases/latest/download/rsvp-term-installer.sh | sh
+```
+
+```powershell
+# Windows
+powershell -ExecutionPolicy Bypass -c "irm https://github.com/Mootikins/rsvp-term/releases/latest/download/rsvp-term-installer.ps1 | iex"
+```
+
+To install from source, use Rust 1.89 or later:
+
 ```bash
 cargo install --path .
 ```
@@ -90,6 +104,15 @@ rsvp-term book.epub --export-md
 - [markdown-it](https://github.com/nickklemm/markdown-it) - CommonMark parser
 - [epub](https://github.com/nickklemm/epub) - EPUB reader
 - [clap](https://github.com/clap-rs/clap) - CLI argument parsing
+
+## Release
+
+1. Set the version in `Cargo.toml`.
+2. Add the version to `CHANGELOG.md`.
+3. Push the commit to `master`.
+4. Push a tag with the same version, such as `v0.8.0`.
+
+The release workflow runs the tests, builds the binaries and creates the GitHub release.
 
 ## License
 

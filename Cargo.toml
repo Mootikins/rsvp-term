@@ -1,6 +1,6 @@
 [package]
 name = "rsvp-term"
-version = "0.7.0"
+version = "0.8.0"
 edition = "2024"
 rust-version = "1.89"
 description = "TUI for RSVP reading of markdown prose"
@@ -27,3 +27,8 @@ insta = "1.49"
 
 [target.'cfg(unix)'.dev-dependencies]
 portable-pty = "0.9.0"
+
+# The profile that 'dist' will build with
+[profile.dist]
+inherits = "release"
+lto = "thin"
