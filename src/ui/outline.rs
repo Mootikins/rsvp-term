@@ -1,13 +1,13 @@
 use crate::app::App;
 use crate::ui::common::{
-    calculate_padding, fade_char_left, BRIGHTNESS_SOLID_END, FADE_TOTAL, GUIDE_COLOR,
+    BRIGHTNESS_SOLID_END, FADE_TOTAL, GUIDE_COLOR, calculate_padding, fade_char_left,
 };
 use ratatui::{
+    Frame,
     layout::Rect,
     style::{Color, Modifier, Style},
     text::{Line, Span},
     widgets::Paragraph,
-    Frame,
 };
 
 pub fn render(frame: &mut Frame, app: &App, area: Rect) {

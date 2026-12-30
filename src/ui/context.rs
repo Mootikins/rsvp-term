@@ -1,13 +1,13 @@
 use crate::app::App;
 use crate::types::{BlockContext, TimedToken, TokenStyle};
-use crate::ui::common::{calculate_padding, GUIDE_COLOR, MIN_PADDING};
 use crate::ui::GUTTER_WIDTH;
+use crate::ui::common::{GUIDE_COLOR, MIN_PADDING, calculate_padding};
 use ratatui::{
+    Frame,
     layout::Rect,
     style::{Color, Modifier, Style},
     text::{Line, Span},
     widgets::Paragraph,
-    Frame,
 };
 
 /// Render context above the RSVP word

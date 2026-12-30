@@ -32,7 +32,7 @@ fn generate_visual(content: &str, available_width: usize) -> String {
 
 #[test]
 fn test_centering_scenarios() {
-    let cases = vec![
+    let cases = [
         CenteringCase {
             content_width: 10,
             available_width: 80,
@@ -69,6 +69,7 @@ fn test_centering_scenarios() {
         .iter()
         .map(|c| {
             let actual = calculate_padding(c.content_width, c.available_width);
+            assert_eq!(actual, c.expected_padding, "{}", c.description);
             (c.description, c.content_width, c.available_width, actual)
         })
         .collect();
@@ -78,12 +79,15 @@ fn test_centering_scenarios() {
 
 #[test]
 fn test_visual_centering_examples() {
-    let examples = vec![
+    let examples = [
         ("# Title", 80),
         ("## Subtitle", 80),
         ("The quick brown fox jumps over the lazy dog.", 80),
         ("Short.", 60),
-        ("A very long paragraph that definitely exceeds the centering threshold and should be left-aligned.", 80),
+        (
+            "A very long paragraph that definitely exceeds the centering threshold and should be left-aligned.",
+            80,
+        ),
     ];
 
     let visuals: Vec<_> = examples
@@ -100,7 +104,7 @@ fn test_visual_centering_examples() {
 #[test]
 fn test_narrow_terminal_centering() {
     // In narrow terminals, even short content might exceed threshold
-    let cases = vec![
+    let cases = [
         (10, 40), // 25% - centered
         (20, 40), // 50% - centered
         (25, 40), // 62.5% - left-aligned

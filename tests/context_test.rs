@@ -1,8 +1,8 @@
 use insta::assert_snapshot;
-use ratatui::{backend::TestBackend, buffer::Buffer, Terminal};
+use ratatui::{Terminal, backend::TestBackend, buffer::Buffer};
 use rsvp_term::app::App;
-use rsvp_term::parser::traits::DocumentParser;
 use rsvp_term::parser::MarkdownParser;
+use rsvp_term::parser::traits::DocumentParser;
 use rsvp_term::types::{BlockContext, TimedToken, TimingHint, Token, TokenStyle};
 
 fn make_timed_token(word: &str) -> TimedToken {

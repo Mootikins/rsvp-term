@@ -1,10 +1,10 @@
 use crate::app::App;
 use ratatui::{
+    Frame,
     layout::Rect,
     style::{Color, Style},
     text::{Line, Span},
     widgets::{Gauge, Paragraph},
-    Frame,
 };
 
 pub fn render(frame: &mut Frame, app: &App, area: Rect) {

@@ -1,13 +1,13 @@
 use crate::app::App;
 use crate::types::TokenStyle;
-use crate::ui::common::{fade_char_left, BRIGHTNESS_SOLID_END, FADE_TOTAL, GUIDE_COLOR};
 use crate::ui::GUTTER_WIDTH;
+use crate::ui::common::{BRIGHTNESS_SOLID_END, FADE_TOTAL, GUIDE_COLOR, fade_char_left};
 use ratatui::{
+    Frame,
     layout::Rect,
     style::{Color, Modifier, Style},
     text::{Line, Span},
     widgets::Paragraph,
-    Frame,
 };
 
 pub fn render(frame: &mut Frame, app: &App, area: Rect, gutter_area: Option<Rect>) {

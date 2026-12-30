@@ -14,7 +14,7 @@ fn test_token_creation() {
 
 #[test]
 fn test_token_style_variants() {
-    let styles = vec![
+    let styles = [
         TokenStyle::Normal,
         TokenStyle::Bold,
         TokenStyle::Italic,

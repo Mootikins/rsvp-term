@@ -15,7 +15,7 @@ use markdown_it::plugins::cmark::inline::{
     link::Link,
 };
 use markdown_it::plugins::extra::tables::{Table, TableCell, TableRow};
-use markdown_it::{plugins::cmark, plugins::extra, MarkdownIt, Node};
+use markdown_it::{MarkdownIt, Node, plugins::cmark, plugins::extra};
 
 use crate::parser::traits::{DocumentParser, ParseError, ParsedDocument};
 use crate::timing::generate_timing_hint;
@@ -226,11 +226,11 @@ fn split_hyphenated_word(word: &str) -> Vec<String> {
 /// Returns Some(callout_type) if found, None otherwise
 fn detect_callout_type(text: &str) -> Option<String> {
     let trimmed = text.trim();
-    if trimmed.starts_with("[!") {
-        if let Some(end_pos) = trimmed.find(']') {
-            let callout_type = trimmed[2..end_pos].to_lowercase();
-            return Some(callout_type);
-        }
+    if trimmed.starts_with("[!")
+        && let Some(end_pos) = trimmed.find(']')
+    {
+        let callout_type = trimmed[2..end_pos].to_lowercase();
+        return Some(callout_type);
     }
     None
 }
@@ -434,53 +434,53 @@ fn enter_node(
         ctx.in_inline_code = true;
         ctx.push_style(TokenStyle::Code);
         restore_style = true;
-    } else if node.is::<Link>() {
-        if let Some(link) = node.cast::<Link>() {
-            ctx.push_style(TokenStyle::Link(link.url.clone()));
-            restore_style = true;
-        }
+    } else if node.is::<Link>()
+        && let Some(link) = node.cast::<Link>()
+    {
+        ctx.push_style(TokenStyle::Link(link.url.clone()));
+        restore_style = true;
     }
 
     // Handle text nodes - extract words
-    if let Some(text) = node.cast::<Text>() {
-        if !ctx.should_skip() {
-            // If inside inline code, preserve the entire text as a single token
-            let words = if ctx.in_inline_code {
-                vec![text.content.clone()]
-            } else {
-                split_into_words(&text.content)
-            };
-            let word_count = words.len();
+    if let Some(text) = node.cast::<Text>()
+        && !ctx.should_skip()
+    {
+        // If inside inline code, preserve the entire text as a single token
+        let words = if ctx.in_inline_code {
+            vec![text.content.clone()]
+        } else {
+            split_into_words(&text.content)
+        };
+        let word_count = words.len();
 
-            for (i, word) in words.into_iter().enumerate() {
-                let is_last_word = i == word_count - 1;
-                // Check if this might be a paragraph end
-                // (simplified - we'd need more context for full accuracy)
-                let is_paragraph_end = is_last_word && word.ends_with(|c: char| ".!?".contains(c));
-                // First word of a new block gets the new_block timing modifier
-                let is_new_block = ctx.new_block_entered || tokens.is_empty();
+        for (i, word) in words.into_iter().enumerate() {
+            let is_last_word = i == word_count - 1;
+            // Check if this might be a paragraph end
+            // (simplified - we'd need more context for full accuracy)
+            let is_paragraph_end = is_last_word && word.ends_with(|c: char| ".!?".contains(c));
+            // First word of a new block gets the new_block timing modifier
+            let is_new_block = ctx.new_block_entered || tokens.is_empty();
 
-                let timing_hint = generate_timing_hint(
-                    &word,
-                    is_paragraph_end,
-                    is_new_block,
-                    ctx.is_last_table_cell,
-                    ctx.is_cell_start,
-                    ctx.current_table_column,
-                );
+            let timing_hint = generate_timing_hint(
+                &word,
+                is_paragraph_end,
+                is_new_block,
+                ctx.is_last_table_cell,
+                ctx.is_cell_start,
+                ctx.current_table_column,
+            );
 
-                tokens.push(Token {
-                    word,
-                    style: ctx.current_style(),
-                    block: ctx.current_block(),
-                    parent_context: ctx.current_parent(),
-                    timing_hint,
-                });
+            tokens.push(Token {
+                word,
+                style: ctx.current_style(),
+                block: ctx.current_block(),
+                parent_context: ctx.current_parent(),
+                timing_hint,
+            });
 
-                // Clear flags after first token in new block/cell
-                ctx.new_block_entered = false;
-                ctx.is_cell_start = false;
-            }
+            // Clear flags after first token in new block/cell
+            ctx.new_block_entered = false;
+            ctx.is_cell_start = false;
         }
     }
 

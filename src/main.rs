@@ -1,8 +1,8 @@
 use clap::Parser as ClapParser;
 use crossterm::{
-    event::{self, Event, KeyCode, KeyEventKind, KeyModifiers},
-    terminal::{disable_raw_mode, enable_raw_mode, EnterAlternateScreen, LeaveAlternateScreen},
     ExecutableCommand,
+    event::{self, Event, KeyCode, KeyEventKind, KeyModifiers},
+    terminal::{EnterAlternateScreen, LeaveAlternateScreen, disable_raw_mode, enable_raw_mode},
 };
 use ratatui::prelude::*;
 use std::{
@@ -157,49 +157,36 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             next_duration.saturating_sub(elapsed)
         };
 
-        if event::poll(timeout)? {
-            if let Event::Key(key) = event::read()? {
-                if key.kind == KeyEventKind::Press {
-                    // Handle Ctrl+C globally
-                    if key.modifiers.contains(KeyModifiers::CONTROL)
-                        && key.code == KeyCode::Char('c')
-                    {
-                        break;
-                    }
+        if event::poll(timeout)?
+            && let Event::Key(key) = event::read()?
+            && key.kind == KeyEventKind::Press
+        {
+            // Handle Ctrl+C globally
+            if key.modifiers.contains(KeyModifiers::CONTROL) && key.code == KeyCode::Char('c') {
+                break;
+            }
 
-                    match (app.view_mode(), key.code) {
-                        // Global
-                        (_, KeyCode::Char('q')) => break,
-                        (_, KeyCode::Char('?')) => app.toggle_help(),
+            match (app.view_mode(), key.code) {
+                // Global
+                (_, KeyCode::Char('q')) => break,
+                (_, KeyCode::Char('?')) => app.toggle_help(),
 
-                        // Reading mode
-                        (ViewMode::Reading, KeyCode::Char(' ')) => app.toggle_pause(),
-                        (ViewMode::Reading, KeyCode::Char('j') | KeyCode::Down) => {
-                            app.decrease_wpm()
-                        }
-                        (ViewMode::Reading, KeyCode::Char('k') | KeyCode::Up) => app.increase_wpm(),
-                        (ViewMode::Reading, KeyCode::Char('h') | KeyCode::Left) => {
-                            app.rewind_sentence()
-                        }
-                        (ViewMode::Reading, KeyCode::Char('l') | KeyCode::Right) => {
-                            app.skip_sentence()
-                        }
-                        (ViewMode::Reading, KeyCode::Char('o')) => app.toggle_outline(),
-                        (ViewMode::Reading, KeyCode::Char('c')) => app.toggle_context_tokens(),
+                // Reading mode
+                (ViewMode::Reading, KeyCode::Char(' ')) => app.toggle_pause(),
+                (ViewMode::Reading, KeyCode::Char('j') | KeyCode::Down) => app.decrease_wpm(),
+                (ViewMode::Reading, KeyCode::Char('k') | KeyCode::Up) => app.increase_wpm(),
+                (ViewMode::Reading, KeyCode::Char('h') | KeyCode::Left) => app.rewind_sentence(),
+                (ViewMode::Reading, KeyCode::Char('l') | KeyCode::Right) => app.skip_sentence(),
+                (ViewMode::Reading, KeyCode::Char('o')) => app.toggle_outline(),
+                (ViewMode::Reading, KeyCode::Char('c')) => app.toggle_context_tokens(),
 
-                        // Outline mode
-                        (ViewMode::Outline, KeyCode::Char('j') | KeyCode::Down) => {
-                            app.outline_down()
-                        }
-                        (ViewMode::Outline, KeyCode::Char('k') | KeyCode::Up) => app.outline_up(),
-                        (ViewMode::Outline, KeyCode::Enter) => app.jump_to_section(),
-                        (ViewMode::Outline, KeyCode::Esc | KeyCode::Char('o')) => {
-                            app.toggle_outline()
-                        }
+                // Outline mode
+                (ViewMode::Outline, KeyCode::Char('j') | KeyCode::Down) => app.outline_down(),
+                (ViewMode::Outline, KeyCode::Char('k') | KeyCode::Up) => app.outline_up(),
+                (ViewMode::Outline, KeyCode::Enter) => app.jump_to_section(),
+                (ViewMode::Outline, KeyCode::Esc | KeyCode::Char('o')) => app.toggle_outline(),
 
-                        _ => {}
-                    }
-                }
+                _ => {}
             }
         }
 
