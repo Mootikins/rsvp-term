@@ -40,6 +40,10 @@ cargo build --release
 # Read a Markdown file
 rsvp-term document.md
 
+# Read Markdown from stdin
+curl -s https://example.com/article.md | rsvp-term
+pandoc input.docx -t markdown | rsvp-term -
+
 # Read an EPUB book
 rsvp-term book.epub
 

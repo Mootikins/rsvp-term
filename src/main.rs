@@ -1,4 +1,4 @@
-use clap::Parser as ClapParser;
+use clap::{CommandFactory, Parser as ClapParser, error::ErrorKind};
 use crossterm::{
     ExecutableCommand,
     event::{self, Event, KeyCode, KeyEventKind, KeyModifiers},
@@ -6,7 +6,8 @@ use crossterm::{
 };
 use ratatui::prelude::*;
 use std::{
-    io::stdout,
+    io::{IsTerminal, read_to_string, stdin, stdout},
+    path::PathBuf,
     time::{Duration, Instant},
 };
 
@@ -34,8 +35,9 @@ impl Drop for TerminalGuard {
 #[command(about = "TUI for RSVP reading of markdown and EPUB files")]
 #[command(version = env!("CARGO_PKG_VERSION"))]
 struct Cli {
-    /// File to read (markdown or EPUB)
-    file: std::path::PathBuf,
+    /// File to read (markdown or EPUB). Use `-`, or a pipe without a file, to
+    /// read markdown from stdin
+    file: Option<PathBuf>,
 
     /// Export EPUB chapters to markdown files instead of reading
     #[arg(long)]
@@ -74,33 +76,47 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let cli = Cli::parse_from(combined);
 
+    // Find the input. `None` is stdin.
+    let file = match cli.file {
+        Some(file) if file.as_os_str() == "-" => None,
+        None if stdin().is_terminal() => Cli::command()
+            .error(
+                ErrorKind::MissingRequiredArgument,
+                "the following required arguments were not provided:\n  <FILE>",
+            )
+            .exit(),
+        file => file,
+    };
+
     // Validate file exists
-    if !cli.file.exists() {
-        eprintln!("Error: File not found: {}", cli.file.display());
+    if let Some(file) = file.as_deref().filter(|file| !file.exists()) {
+        eprintln!("Error: File not found: {}", file.display());
         std::process::exit(1);
     }
 
     // Detect file type by extension
-    let ext = cli.file.extension().and_then(|e| e.to_str()).unwrap_or("");
-    let is_epub = ext.eq_ignore_ascii_case("epub");
+    let epub = file.as_deref().filter(|file| {
+        file.extension()
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("epub"))
+    });
 
     // Handle EPUB export mode
     if cli.export_md {
-        if !is_epub {
+        let Some(epub) = epub else {
             eprintln!("Error: --export-md only works with EPUB files");
             std::process::exit(1);
-        }
+        };
         let parser = EpubParser::new();
-        let (book_title, count) = parser.export_chapters(&cli.file)?;
+        let (book_title, count) = parser.export_chapters(epub)?;
         println!("Exported {} chapters to ./{}/", count, book_title);
         return Ok(());
     }
 
-    // Parse document based on file type
-    let doc = if is_epub {
-        EpubParser::new().parse_file(&cli.file)?
-    } else {
-        MarkdownParser::new().parse_file(&cli.file)?
+    // Parse document based on its source and file type
+    let doc = match (epub, &file) {
+        (Some(epub), _) => EpubParser::new().parse_file(epub)?,
+        (None, Some(file)) => MarkdownParser::new().parse_file(file)?,
+        (None, None) => MarkdownParser::new().parse_str(&read_to_string(stdin())?)?,
     };
 
     // Convert to timed tokens
